@@ -2,21 +2,21 @@
   "recipient": "",
   "restaurant": "",
   "cover": {
-    "image": "images/copertina.jpg"
+    "image": "images/copertina.webp"
   },
   "end": {
-    "image": "images/fondo.jpg"
+    "image": "images/fondo.webp"
   },
   "vouchers": [
     {
       "id": "01",
-      "image": "images/buono-001.jpg",
+      "image": "images/buono-001.webp",
       "perforation": 24.71,
       "used": true
     },
     {
       "id": "02",
-      "image": "images/buono-002.jpg",
+      "image": "images/buono-002.webp",
       "perforation": 24.45
     }
   ]
