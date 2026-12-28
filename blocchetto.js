@@ -5,8 +5,8 @@ const cover = document.querySelector('.cover-front');
 const returnGrip = document.querySelector('.close-grip');
 const ticket = document.querySelector('.ticket');
 const stub = document.querySelector('.stub');
+const fallingStub = document.querySelector('.falling-stub');
 const under = document.querySelector('.under');
-const stubs = document.querySelector('.stubs');
 const archiveGrip = document.querySelector('.archive-grip');
 const drawer = document.querySelector('.drawer');
 const drawerGrip = document.querySelector('.drawer-grip');
@@ -63,18 +63,42 @@ function renderPaper() {
     art(stub, current);
     ticket.setAttribute('aria-label', voucherName(current));
   }
-  stubs.replaceChildren(...spentVouchers().slice(0, 4).map((voucher, index) => {
-    const remaining = document.createElement('div');
-    remaining.className = 'paper spent-stub';
-    remaining.style.setProperty('--index', String(index + 1));
-    art(remaining, voucher);
-    setCut(remaining, voucher, 1);
-    return remaining;
-  }).reverse());
 }
 
 function voucherName(voucher) {
   return voucher.title?.trim() || `Buono ${voucher.id}`;
+}
+
+function screenIsRotated() {
+  return getComputedStyle(stage).getPropertyValue('--screen-rotation') === '90deg';
+}
+
+function bindArchiveItem(button, voucher) {
+  const activate = () => {
+    if (archiveOpen && !replay) showParty(voucher, button);
+  };
+  let touch;
+  const moved = (event) => Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > 10;
+
+  button.addEventListener('click', activate);
+  // Il tocco seleziona la voce solo se non fa parte di uno scorrimento.
+  button.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch' && event.isPrimary) {
+      touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+  });
+  button.addEventListener('pointermove', (event) => {
+    if (touch?.id === event.pointerId && moved(event)) touch = undefined;
+  });
+  button.addEventListener('pointercancel', (event) => {
+    if (touch?.id === event.pointerId) touch = undefined;
+  });
+  button.addEventListener('pointerup', (event) => {
+    if (touch?.id !== event.pointerId) return;
+    const tapped = !moved(event);
+    touch = undefined;
+    if (tapped) activate();
+  });
 }
 
 function renderArchive() {
@@ -101,7 +125,7 @@ function renderArchive() {
     symbol.textContent = '↗';
     symbol.setAttribute('aria-hidden', 'true');
     button.append(thumbnail, label, symbol);
-    button.addEventListener('click', () => showParty(voucher, button));
+    bindArchiveItem(button, voucher);
     li.append(button);
     return li;
   }));
@@ -163,10 +187,9 @@ function setCut(layer, voucher, fraction) {
 }
 
 function pull(fraction) {
-  const { width, height } = block.getBoundingClientRect();
   setCut(stage, current, fraction);
-  stage.style.setProperty('--tear-x', `${fraction * Math.min(width * .32, 247)}px`);
-  stage.style.setProperty('--tear-y', `${fraction * Math.min(height * .42, 205)}px`);
+  stage.style.setProperty('--tear-x', `${fraction * Math.min(block.clientWidth * .32, 247)}px`);
+  stage.style.setProperty('--tear-y', `${fraction * Math.min(block.clientHeight * .42, 205)}px`);
   stage.style.setProperty('--tear-angle', `${fraction * 10}deg`);
   stage.style.setProperty('--ticket-opacity', String(Math.min(1, (1 - fraction) * 5)));
   stage.style.setProperty('--perforation', String(1 - fraction));
@@ -226,8 +249,10 @@ function bindDrag(handle, { name, enabled, vector, distance, move, done }) {
   }
 
   function track(event) {
-    const x = event.clientX - pointer.x;
-    const y = event.clientY - pointer.y;
+    const screenX = event.clientX - pointer.x;
+    const screenY = event.clientY - pointer.y;
+    const x = pointer.rotated ? screenY : screenX;
+    const y = pointer.rotated ? -screenX : screenY;
     const [dx, dy] = vector;
     const forward = x * dx + y * dy;
     const across = Math.abs(x * dy - y * dx);
@@ -237,7 +262,7 @@ function bindDrag(handle, { name, enabled, vector, distance, move, done }) {
   handle.addEventListener('pointerdown', (event) => {
     if (!enabled() || (activeGesture && activeGesture !== name) || !event.isPrimary || event.button !== 0) return;
     begin();
-    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, distance: distance(), from: progress };
+    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, distance: distance(), from: progress, rotated: screenIsRotated() };
     handle.setPointerCapture(event.pointerId);
   });
   handle.addEventListener('pointermove', (event) => {
@@ -312,6 +337,7 @@ function dismissParty() {
   const focus = replay.restoreFocus;
   replay = undefined;
   celebration.hidden = true;
+  fallingStub.hidden = true;
   sync();
   if (!archiveOpen && !current) announcement.textContent = gift.end?.alt || 'Hai strappato tutti i buoni.';
   focus?.focus({ preventScroll: true });
@@ -335,7 +361,7 @@ function setOpen(next, keyboard) {
 }
 
 const blockDistance = () => Math.min(190, Math.max(82, Math.min(block.clientWidth, block.clientHeight) * .39));
-const archiveDistance = () => Math.min(230, Math.max(100, innerHeight * .27));
+const archiveDistance = () => Math.min(230, Math.max(100, stage.clientHeight * .27));
 
 bindDrag(cover, {
   name: 'open', enabled: () => !opened && !archiveOpen && !replay,
@@ -357,6 +383,9 @@ bindDrag(ticket, {
     renderPaper();
     renderArchive();
     pull(0);
+    art(fallingStub, voucher);
+    setCut(fallingStub, voucher, 1);
+    fallingStub.hidden = false;
     showParty(voucher, keyboard ? (current ? ticket : returnGrip) : undefined);
   },
 });
