@@ -188,10 +188,7 @@ function setCut(layer, voucher, fraction) {
 
 function pull(fraction) {
   setCut(stage, current, fraction);
-  stage.style.setProperty('--tear-x', `${fraction * Math.min(block.clientWidth * .32, 247)}px`);
-  stage.style.setProperty('--tear-y', `${fraction * Math.min(block.clientHeight * .42, 205)}px`);
-  stage.style.setProperty('--tear-angle', `${fraction * 10}deg`);
-  stage.style.setProperty('--ticket-opacity', String(Math.min(1, (1 - fraction) * 5)));
+  ticket.style.setProperty('--tear-progress', String(fraction));
   stage.style.setProperty('--perforation', String(1 - fraction));
 }
 
@@ -205,14 +202,20 @@ function bindDrag(handle, { name, enabled, vector, distance, move, done }) {
   let progress = 0;
   let frame;
 
+  function cancelFrame() {
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    frame = undefined;
+  }
+
   function begin() {
-    cancelAnimationFrame(frame);
+    cancelFrame();
     activeGesture = name;
     stage.dataset.dragging = name;
     scheduleHint();
   }
 
   function finish() {
+    cancelFrame();
     progress = 0;
     activeGesture = undefined;
     delete stage.dataset.dragging;
@@ -220,7 +223,7 @@ function bindDrag(handle, { name, enabled, vector, distance, move, done }) {
   }
 
   function rewind() {
-    cancelAnimationFrame(frame);
+    cancelFrame();
     if (!progress || reduced.matches) {
       move(0);
       finish();
@@ -240,11 +243,17 @@ function bindDrag(handle, { name, enabled, vector, distance, move, done }) {
 
   function update(next, keyboard) {
     progress = Math.max(0, Math.min(1, next));
-    move(progress);
     if (progress === 1) {
       pointer = undefined;
       finish();
       done(keyboard);
+    } else if (keyboard) {
+      move(progress);
+    } else if (frame === undefined) {
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        move(progress);
+      });
     }
   }
 

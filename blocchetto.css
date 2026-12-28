@@ -124,8 +124,12 @@ body { margin: 0; background: radial-gradient(ellipse at 38% 23%, #fbf8f0, #d7ce
   z-index: 1;
   clip-path: var(--ticket-shape);
   transform-origin: var(--seam) 10%;
-  transform: translate(var(--tear-x, 0px), var(--tear-y, 0px)) rotate(var(--tear-angle, 0deg));
-  opacity: var(--ticket-opacity, 1);
+  --tear-progress: 0;
+  transform: translate(
+    calc(var(--tear-progress) * min(32%, 247px)),
+    calc(var(--tear-progress) * min(42%, 205px))
+  ) rotate(calc(var(--tear-progress) * 10deg));
+  opacity: min(1, calc((1 - var(--tear-progress)) * 5));
 }
 .perforation {
   position: absolute;
@@ -411,7 +415,7 @@ body { margin: 0; background: radial-gradient(ellipse at 38% 23%, #fbf8f0, #d7ce
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   .stage[data-hint] .beam i { animation: none; }
   .stage[data-hint] .beam::before { animation: none; width: 26px; opacity: .63; }
 }
