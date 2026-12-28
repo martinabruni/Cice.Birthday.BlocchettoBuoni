@@ -1,0 +1,50 @@
+name: Pubblica su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+
+      - name: Prepara i file del sito
+        env:
+          SITE_DIR: ${{ runner.temp }}/pages
+          RESTAURANT_NAME: ${{ vars.RESTAURANT_NAME }}
+        run: |
+          mkdir -p "$SITE_DIR"
+          cp -R index.html blocchetto.css blocchetto.js regalo.json images "$SITE_DIR/"
+          node - "$SITE_DIR/regalo.json" <<'JS'
+          const { readFileSync, writeFileSync } = require('node:fs');
+          const file = process.argv[2];
+          const restaurant = process.env.RESTAURANT_NAME?.trim();
+          if (restaurant) {
+            const gift = JSON.parse(readFileSync(file, 'utf8'));
+            gift.restaurant = restaurant;
+            writeFileSync(file, JSON.stringify(gift, null, 2) + '\n');
+          }
+          JS
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

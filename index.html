@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blocchetto a strappo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="blocchetto.css">
+  <script type="module" src="blocchetto.js"></script>
+</head>
+<body>
+  <main class="stage">
+    <p class="loading" role="status">Apro il blocchetto…</p>
+    <div class="bench" hidden>
+      <div class="block" aria-label="Blocchetto di buoni">
+        <div class="folded-cover" aria-hidden="true"></div>
+        <div class="stack" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="paper under" aria-hidden="true"></div>
+        <div class="stubs" aria-hidden="true"></div>
+        <div class="paper stub" aria-hidden="true"></div>
+        <div class="paper ticket" tabindex="0" role="group" aria-describedby="tear-instructions" inert>
+          <div class="beam" aria-hidden="true"><i></i></div>
+        </div>
+        <span class="perforation" aria-hidden="true"></span>
+        <div class="cover">
+          <div class="paper cover-front" tabindex="0" role="group" aria-describedby="cover-instructions" inert>
+            <i class="corner" aria-hidden="true"></i>
+            <div class="beam" aria-hidden="true"><i></i></div>
+          </div>
+          <div class="paper cover-back" aria-hidden="true"></div>
+        </div>
+        <div class="close-grip" tabindex="0" role="group" aria-label="Richiudi copertina" aria-describedby="close-instructions" inert></div>
+        <i class="staple" aria-hidden="true"></i>
+      </div>
+      <div class="archive-grip" tabindex="0" role="group" aria-label="Apri archivio" aria-describedby="archive-instructions">
+        <span class="handle"></span><span>Buoni strappati</span>
+        <div class="beam" aria-hidden="true"><i></i></div>
+      </div>
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+    <section class="drawer" aria-labelledby="archive-title" inert>
+      <div class="drawer-grip" tabindex="0" role="group" aria-label="Chiudi archivio" aria-describedby="drawer-instructions">
+        <span class="handle"></span>
+      </div>
+      <header class="drawer-heading">
+        <h1 id="archive-title">Buoni strappati</h1>
+        <p>Scegli un biglietto per rivederlo.</p>
+      </header>
+      <p class="archive-empty" hidden>Qui troverai i tuoi biglietti dopo averli strappati.</p>
+      <ul class="archive-list"></ul>
+    </section>
+    <div class="celebration" aria-hidden="true" hidden>
+      <div class="confetti"></div>
+      <div class="keepsake"><div class="paper detached"></div></div>
+    </div>
+    <p id="cover-instructions" class="sr-only">Dall’angolo in basso a destra, trascina la copertina in alto a sinistra. Da tastiera premi quattro volte Freccia sinistra o Freccia su.</p>
+    <p id="close-instructions" class="sr-only">Afferra il dorso a sinistra e trascinalo in basso a destra. Da tastiera premi quattro volte Freccia destra o Freccia giù.</p>
+    <p id="tear-instructions" class="sr-only">Trascina il biglietto dalla perforazione verso il basso a destra. Da tastiera premi quattro volte Freccia destra o Freccia giù.</p>
+    <p id="archive-instructions" class="sr-only">Trascina verso l’alto per vedere i buoni già strappati, oppure premi quattro volte Freccia su.</p>
+    <p id="drawer-instructions" class="sr-only">Trascina verso il basso per chiudere l’archivio, oppure premi Esc.</p>
+    <p class="announcement sr-only" role="status" aria-live="polite"></p>
+  </main>
+  <template id="artwork">
+    <img alt="" draggable="false">
+  </template>
+</body>
+</html>
